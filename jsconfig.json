@@ -1,0 +1,17 @@
+// {
+//   "compilerOptions": {
+//     "baseUrl": "src/app",
+//     "paths": {
+//       "@/*": ["./src/*"]
+      
+// jsconfig.json
+
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx"]
+}
