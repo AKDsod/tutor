@@ -44,4 +44,3 @@ next-env.d.ts
 deploy/
 deploy.zip
 *.zip
-prepare_deploy.js

@@ -971,6 +971,7 @@ export default function AdminPage() {
     // Tutor Management Sub-Views & State (Moved from Modal)
     const [tutorSubView, setTutorSubView] = useState<'list' | 'manage' | 'schedule'>('list');
     const [tutorSearchQuery, setTutorSearchQuery] = useState(''); // Tutor Search State
+    const [manageTutorSearchQuery, setManageTutorSearchQuery] = useState(''); // Manage Tutor Search State
     const [allTutors, setAllTutors] = useState<any[]>([]); // For manage tab (includes pending if any)
     const [newTutorForm, setNewTutorForm] = useState({ idtutor: '', full_name: '', nickname: '', phone: '', hourly_rate: '', subjects_taught: [] as string[], profile_picture: '', password: '' });
     const [subjectInput, setSubjectInput] = useState('');
@@ -985,7 +986,14 @@ export default function AdminPage() {
     const fetchData = async () => {
         try {
             const res = await fetch("/api/admin/all");
+            if (!res.ok) throw new Error("Failed to fetch data");
             const json = await res.json();
+
+            if (!Array.isArray(json)) {
+                console.error("Data is not an array:", json);
+                return;
+            }
+
             const processedData = json.map((s: any) => {
                 if (typeof s.payments === 'string' && s.payments.startsWith('[')) {
                     try { s.payments = JSON.parse(s.payments); } catch (e) { s.payments = []; }
@@ -1996,6 +2004,22 @@ export default function AdminPage() {
                                     )}
                                 </div>
 
+                                {/* Manage Tutor Search Filter */}
+                                <div className="mb-4">
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            placeholder="ค้นหาชื่อ, ชื่อเล่น, ID, หรือวิชาที่สอน..."
+                                            value={manageTutorSearchQuery}
+                                            onChange={(e) => setManageTutorSearchQuery(e.target.value)}
+                                            className="w-full border p-2.5 pl-10 rounded-lg focus:ring-2 focus:ring-purple-200 outline-none transition-all shadow-sm"
+                                        />
+                                        <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+
                                 {/* Tutors Table */}
                                 <div className="overflow-hidden border border-gray-200 rounded-xl shadow-sm">
                                     <table className="w-full text-sm text-left">
@@ -2010,7 +2034,17 @@ export default function AdminPage() {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-200">
-                                            {allTutors.map((t, idx) => (
+                                            {allTutors.filter(t => {
+                                                const q = manageTutorSearchQuery.toLowerCase();
+                                                if (!q) return true;
+                                                const subjects = Array.isArray(t.subjects_taught) ? t.subjects_taught : (typeof t.subjects_taught === 'string' ? JSON.parse(t.subjects_taught || '[]') : []);
+                                                return (
+                                                    (t.full_name && t.full_name.toLowerCase().includes(q)) ||
+                                                    (t.nickname && t.nickname.toLowerCase().includes(q)) ||
+                                                    (t.idtutor && t.idtutor.toLowerCase().includes(q)) ||
+                                                    (subjects.some((s: any) => typeof s === 'string' && s.toLowerCase().includes(q)))
+                                                );
+                                            }).map((t, idx) => (
                                                 <tr key={t.id || idx} className="hover:bg-purple-50 transition-colors">
                                                     <td className="px-6 py-4">
                                                         <div className="font-bold text-gray-800">{t.idtutor}</div>
@@ -2386,6 +2420,7 @@ function PeopleManagementModal({ open, onClose, defaultTab }: { open: boolean; o
     // Student Form State
     const [newStudentForm, setNewStudentForm] = useState({ keystudentID: '', fullname: '', nickname: '', phone: '', classroom: '', password: '' });
     const [uniqueSubjects, setUniqueSubjects] = useState<string[]>([]);
+    const [studentModalSearchQuery, setStudentModalSearchQuery] = useState(''); // Student Modal Search State
 
     useEffect(() => {
         if (open) {
@@ -2571,6 +2606,22 @@ function PeopleManagementModal({ open, onClose, defaultTab }: { open: boolean; o
                                 </div>
                             </div>
 
+                            {/* Student Search Filter */}
+                            <div className="mb-1">
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        placeholder="ค้นหาชื่อ, ชื่อเล่น, ID, เบอร์โทร..."
+                                        value={studentModalSearchQuery}
+                                        onChange={(e) => setStudentModalSearchQuery(e.target.value)}
+                                        className="w-full border p-2.5 pl-10 rounded-lg focus:ring-2 focus:ring-purple-200 outline-none transition-all shadow-sm"
+                                    />
+                                    <svg className="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm text-left">
                                     <thead className="bg-gray-100 text-gray-600 uppercase">
@@ -2584,7 +2635,16 @@ function PeopleManagementModal({ open, onClose, defaultTab }: { open: boolean; o
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {students.map((s) => (
+                                        {students.filter(s => {
+                                            const q = studentModalSearchQuery.toLowerCase();
+                                            if (!q) return true;
+                                            return (
+                                                (s.fullname && s.fullname.toLowerCase().includes(q)) ||
+                                                (s.nickname && s.nickname.toLowerCase().includes(q)) ||
+                                                (s.keystudentID && s.keystudentID.toLowerCase().includes(q)) ||
+                                                (s.phone && s.phone.includes(q))
+                                            );
+                                        }).map((s) => (
                                             <tr key={s.keystudentID} className="border-b hover:bg-gray-50">
                                                 <td className="px-4 py-3 font-medium">{s.keystudentID}</td>
                                                 <td className="px-4 py-3">

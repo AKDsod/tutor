@@ -52,7 +52,7 @@ export default function TutorDashboardPage() {
                     <button
                         onClick={() => {
                             localStorage.removeItem('tutor_user');
-                            router.push('/tutor/login');
+                            router.push('/');
                         }}
                         className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm flex items-center gap-2"
                     >

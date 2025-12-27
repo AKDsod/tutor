@@ -112,6 +112,7 @@ type FormState = {
   reason4: boolean;
   reason5: boolean;
   reason6: boolean;
+  password?: string;
 };
 
 // ------------------------------------------------------------
@@ -264,6 +265,7 @@ export default function StudentForm() {
   // state สำหรับเก็บข้อมูล Form
   const [form, setForm] = useState<FormState>({
     keystudentID: "",
+    password: "",
     fullname: "",
     nickname: "",
     gender: "",
@@ -821,6 +823,7 @@ export default function StudentForm() {
                   value={form.keystudentID}
                   onChange={handleChange}
                   required
+                  disabled={true}
                 />
                 <Input
                   label="ชื่อ-นามสกุลจริง *"
@@ -828,6 +831,14 @@ export default function StudentForm() {
                   value={form.fullname}
                   onChange={handleChange}
                   required
+                />
+                <Input
+                  label="รหัสผ่าน"
+                  name="password"
+                  type="password"
+                  value={form.password}
+                  onChange={handleChange}
+                  placeholder="กำหนดรหัสผ่าน..."
                 />
                 <Input
                   label="ชื่อเล่น"

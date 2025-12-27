@@ -3,11 +3,24 @@ import mysql from 'mysql2/promise';
 import { RowDataPacket } from 'mysql2';
 
 // ดึงค่าการเชื่อมต่อจาก Environment Variables
+
+// host: "localhost:3306",
+// user: "akara_admin",
+// password: "akd1234OM",
+// database: "tutor_db",
+// host: process.env.DB_HOST || "localhost",
+// user: process.env.DB_USER || "root",
+// password: process.env.DB_PASSWORD || "akd1234",
+// database: process.env.DB_NAME || "tutor_db",
 const config = {
-  host: "localhost",
-  user: "root",
-  password: "akd1234",
-  database: "tutor_db",
+  // host: process.env.DB_HOST || "147.50.254.12",
+  // user: process.env.DB_USER || "akara_admin",
+  // password: process.env.DB_PASSWORD || "akd1234OM",
+  // database: process.env.DB_NAME || "tutor_db",
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "akd1234",
+  database: process.env.DB_NAME || "tutor_db",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0

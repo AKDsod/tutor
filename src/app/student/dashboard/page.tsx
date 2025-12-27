@@ -241,7 +241,7 @@ export default function StudentDashboardPage() {
 
     const handleLogout = () => {
         localStorage.removeItem('student_user');
-        router.push('/student/login');
+        router.push('/');
     };
 
     if (loading) return <div className="p-8 text-center">Loading...</div>;
